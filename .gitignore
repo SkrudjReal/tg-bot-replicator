@@ -1,0 +1,19 @@
+/.state/
+/.mcp-state/
+/bin/
+/.env
+/.env.*
+
+# Local research captures and diagnostic environments are not publication artifacts.
+/research/**
+!/research/*/
+!/research/*/REPORT.md
+!/research/*/summary.json
+
+# Never publish native session or profile state from alternate local paths.
+*.session
+*.session-journal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+__pycache__/

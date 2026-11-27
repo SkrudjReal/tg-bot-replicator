@@ -1,0 +1,47 @@
+[
+  {
+    "library": "Rust / grammers",
+    "Rss": 5.37890625,
+    "Pss": 3.2802734375,
+    "USS": 3.234375,
+    "Swap": 0.0,
+    "VmHWM": 5.37890625,
+    "startup_seconds": 2.6102913899994746
+  },
+  {
+    "library": "Go / gotd",
+    "Rss": 15.6484375,
+    "Pss": 14.203125,
+    "USS": 14.18359375,
+    "Swap": 0.0,
+    "VmHWM": 15.6484375,
+    "startup_seconds": 2.008465505999993
+  },
+  {
+    "library": "C / TDLib",
+    "Rss": 30.54296875,
+    "Pss": 27.6201171875,
+    "USS": 27.52734375,
+    "Swap": 0.0,
+    "VmHWM": 30.54296875,
+    "startup_seconds": 2.8093630779994783
+  },
+  {
+    "library": "Python / Telethon",
+    "Rss": 65.63671875,
+    "Pss": 57.0244140625,
+    "USS": 52.4453125,
+    "Swap": 0.0,
+    "VmHWM": 65.63671875,
+    "startup_seconds": 2.108504532000552
+  },
+  {
+    "library": "Python / Kurigram",
+    "Rss": 69.16796875,
+    "Pss": 62.33203125,
+    "USS": 57.796875,
+    "Swap": 0.0,
+    "VmHWM": 69.16796875,
+    "startup_seconds": 2.4096704800003863
+  }
+]
