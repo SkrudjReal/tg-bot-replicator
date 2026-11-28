@@ -2,12 +2,12 @@
 
 # ✦ TG Bot Replicator
 
-An MCP server + Go/gotd MTProto Telegram bot template for AI agents to reproduce bot functionality and test through a user account.
+**MCP server + gotd MTProto bot template for AI agents.**
 
-[![Issues](https://img.shields.io/github/issues/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=f0abfc&labelColor=19152e)](https://github.com/SkrudjReal/tg-bot-replicator/issues)
-[![Pull requests](https://img.shields.io/github/issues-pr/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=c4b5fd&labelColor=19152e)](https://github.com/SkrudjReal/tg-bot-replicator/pulls)
-[![Stars](https://img.shields.io/github/stars/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=c4b5fd&labelColor=19152e)](https://github.com/SkrudjReal/tg-bot-replicator/stargazers)
-[![Forks](https://img.shields.io/github/forks/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=a5b4fc&labelColor=19152e)](https://github.com/SkrudjReal/tg-bot-replicator/forks)
+[![Issues](https://img.shields.io/github/issues/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=f0abfc&labelColor=19152e&cacheSeconds=300)](https://github.com/SkrudjReal/tg-bot-replicator/issues)
+[![Pull requests](https://img.shields.io/github/issues-pr/SkrudjReal/tg-bot-replicator?style=for-the-badge&label=Pull%20requests&color=a5b4fc&labelColor=19152e&cacheSeconds=300)](https://github.com/SkrudjReal/tg-bot-replicator/pulls)
+[![Stars](https://img.shields.io/github/stars/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=c4b5fd&labelColor=19152e&cacheSeconds=300)](https://github.com/SkrudjReal/tg-bot-replicator/stargazers)
+[![Forks](https://img.shields.io/github/forks/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=a5b4fc&labelColor=19152e&cacheSeconds=300)](https://github.com/SkrudjReal/tg-bot-replicator/forks)
 
 [Quick start](#quick-start) · [Components](#components) · [Documentation](#documentation) · [Report an issue](https://github.com/SkrudjReal/tg-bot-replicator/issues/new)
 
