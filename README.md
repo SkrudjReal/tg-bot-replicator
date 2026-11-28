@@ -2,7 +2,7 @@
 
 # ✦ TG Bot Replicator
 
-A modular Telegram bot scaffold built with Go and gotd, with an HTTP API for Mini Apps.
+An MCP server + Go/gotd MTProto Telegram bot template for AI agents to reproduce bot functionality and test through a user account.
 
 [![Issues](https://img.shields.io/github/issues/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=f0abfc&labelColor=19152e)](https://github.com/SkrudjReal/tg-bot-replicator/issues)
 [![Pull requests](https://img.shields.io/github/issues-pr/SkrudjReal/tg-bot-replicator?style=for-the-badge&color=c4b5fd&labelColor=19152e)](https://github.com/SkrudjReal/tg-bot-replicator/pulls)
@@ -13,13 +13,37 @@ A modular Telegram bot scaffold built with Go and gotd, with an HTTP API for Min
 
 </div>
 
+**Give an AI agent a real Telegram user account and a bot implementation to build.** The MCP server lets it inspect a source bot's commands, conversations, keyboards and media, map the behavior, implement the same functionality in the gotd template, and replay those scenarios against its own bot.
+
+The goal is a complete reproduction of the source bot's **observable functionality**, backed by recorded transitions and tests. MTProto interaction reveals behavior; it does not reveal private source code, databases or unobserved server rules.
+
 ## Components
 
 | Component | Purpose |
 | --- | --- |
-| Bot runtime | Modular Go/gotd MTProto bot with a Mini App backend |
-| Telegram MCP | 28 workflow/discovery tools, including raw access to all 869 methods in the pinned API layer 233 |
+| Bot template | Modular Go/gotd bot using MTProto directly, with command routing, persisted update state and a Mini App backend |
+| User-account MCP | 28 tools for inspecting source bots and testing replicas: messages, history, buttons, reactions, files and new/edit events; raw access to all 869 methods in API layer 233 |
 | AI launcher | Native Codex/AGY clients with isolated history and shared authorization links |
+
+## Why MTProto and gotd?
+
+| Choice | What it means for an AI agent |
+| --- | --- |
+| **MTProto instead of only Bot API** | The MCP can sign in as a normal Telegram user, interact with source bots and verify the implemented bot from the user's side. Bot API authenticates a bot account, not a normal user |
+| **gotd instead of aiogram** | gotd provides typed MTProto clients in Go for both user and bot accounts. aiogram is a Python Bot API framework; it does not provide the user-account MTProto bridge this workflow needs |
+| **One protocol, separate accounts** | The template runs the bot; MCP runs a separate user session. The same agent tools investigate the source and test the reproduction |
+| **Native Go runtime** | Compiled binaries and a compact measured MTProto baseline. Memory and speed claims are tied to specific probes, not universal language/protocol rankings |
+
+See [MTProto vs Bot API and gotd vs aiogram](docs/why-mtproto.md) for the trade-offs and measurement conditions.
+
+## Reproduce and test a bot
+
+1. Authorize a separate test user with `tg-mcp login`, then start the MCP for the source bot.
+2. Connect Codex, AGY or another Streamable HTTP MCP client. Inspect messages and keyboards, send inputs, click callbacks and capture new/edit events.
+3. Record a state/transition graph and sanitized fixtures. Implement the observed behavior in the Go bot's modules.
+4. Point MCP at your own test bot and replay the same scenarios from the user account. Track verified behavior and remaining coverage gaps.
+
+Follow the [MCP setup and reproduction methodology](docs/telegram-mcp.md). This is a toolkit for agent-driven reproduction, not a one-command automatic clone.
 
 ## Quick start
 
@@ -72,6 +96,7 @@ The scaffold includes the Mini App backend. Host the frontend separately on your
 
 - [Architecture and modules](docs/architecture.md)
 - [Telegram MCP setup and reproduction methodology](docs/telegram-mcp.md)
+- [Why MTProto and gotd](docs/why-mtproto.md)
 - [Universal raw API calls](docs/raw-api.md)
 - [Isolated Codex/AGY profiles](docs/agent-profiles.md)
 - [Coverage matrix](docs/mcp-parity.md) and [verification evidence](docs/mcp-verification.md)
