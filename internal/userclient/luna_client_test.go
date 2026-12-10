@@ -66,6 +66,11 @@ func TestLunaKeyFileIsPrivate(t *testing.T) {
 	if err := os.WriteFile(p, []byte("test-key-not-a-real-credential"), 0644); err != nil {
 		t.Fatal(err)
 	}
+	// Creation permissions are filtered by the process umask. Make this fixture
+	// actually public even when the checkout is tested under a private umask.
+	if err := os.Chmod(p, 0644); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := loadLuna(p); err == nil {
 		t.Fatal("public key file accepted")
 	}
