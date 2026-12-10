@@ -5,54 +5,18 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/gotd/td/tg"
-	"io"
 	"os"
-	"regexp"
 	"strconv"
-	"unicode/utf8"
+	"tg-bot-replicator/internal/bot"
 )
 
 func loadCommandMenu(path string) ([]tg.BotCommand, error) {
-	f, err := os.Open(path)
+	menu, err := bot.LoadMenu(path)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	st, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	if !st.Mode().IsRegular() || st.Mode().Perm()&0077 != 0 || st.Size() > 1<<20 {
-		return nil, errors.New("command menu must be a private regular file, at most 1 MiB")
-	}
-	var source struct {
-		SourceChat     string `json:"source_chat"`
-		ObserverUserID string `json:"observer_user_id,omitempty"`
-		Commands       []struct {
-			Command     string `json:"command"`
-			Description string `json:"description"`
-		} `json:"commands"`
-	}
-	decoder := json.NewDecoder(io.LimitReader(f, 1<<20))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&source); err != nil {
-		return nil, err
-	}
-	var extra any
-	if err := decoder.Decode(&extra); err != io.EOF {
-		return nil, errors.New("trailing data in command menu")
-	}
-	if !regexp.MustCompile(`^[0-9]{1,20}$`).MatchString(source.SourceChat) || len(source.Commands) > 100 {
-		return nil, errors.New("invalid source command menu")
-	}
-	if source.ObserverUserID!=""{if id,err:=strconv.ParseInt(source.ObserverUserID,10,64);err!=nil||id<=0{return nil,errors.New("invalid observer user ID")}}
-	commands := []tg.BotCommand{}
-	seen := map[string]bool{}
-	for _, c := range source.Commands {
-		if !regexp.MustCompile(`^[a-z0-9_]{1,32}$`).MatchString(c.Command) || utf8.RuneCountInString(c.Description) < 1 || utf8.RuneCountInString(c.Description) > 256 || seen[c.Command] {
-			return nil, errors.New("invalid or duplicate source command")
-		}
-		seen[c.Command] = true
+	commands := make([]tg.BotCommand, 0, len(menu.Commands))
+	for _, c := range menu.Commands {
 		commands = append(commands, tg.BotCommand{Command: c.Command, Description: c.Description})
 	}
 	return commands, nil

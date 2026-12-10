@@ -6,7 +6,7 @@ import (
 )
 
 func TestModeValidation(t *testing.T) {
-	for _, key := range []string{"BOT_MODE", "HTTP_ADDR", "TG_API_ID", "TG_API_HASH", "TG_BOT_TOKEN", "MINI_APP_URL", "STATE_DIR"} {
+	for _, key := range []string{"BOT_MODE", "HTTP_ADDR", "TG_API_ID", "TG_API_HASH", "TG_BOT_TOKEN", "MINI_APP_URL", "STATE_DIR", "TELEGRAM_BACKEND", "GTG_ENDPOINT", "GTG_DC", "GTG_SCHEMA_MODE"} {
 		t.Setenv(key, "")
 	}
 	c, err := Load()
@@ -29,5 +29,26 @@ func TestModeValidation(t *testing.T) {
 		if _, err := Load(); err == nil {
 			t.Errorf("accepted %s", url)
 		}
+	}
+}
+
+func TestGTGBackendConfiguration(t *testing.T) {
+	t.Setenv("BOT_MODE", "offline")
+	t.Setenv("TELEGRAM_BACKEND", "gtg")
+	t.Setenv("GTG_ENDPOINT", "127.0.0.1:12345")
+	t.Setenv("GTG_DC", "2")
+	t.Setenv("GTG_SCHEMA_MODE", "offline")
+	c, err := Load()
+	if err != nil || c.TelegramBackend != "gtg" || c.GTGDC != 2 || c.GTGSchemaMode != "offline" {
+		t.Fatal("GTG config rejected", err)
+	}
+	for _, test := range []struct{ key, value string }{{"TELEGRAM_BACKEND", "unknown"}, {"GTG_DC", "6"}, {"GTG_ENDPOINT", "relative"}, {"GTG_SCHEMA_MODE", "latest"}} {
+		old := test.value
+		t.Run(test.key, func(t *testing.T) {
+			t.Setenv(test.key, old)
+			if _, err := Load(); err == nil {
+				t.Fatal("invalid backend config accepted")
+			}
+		})
 	}
 }

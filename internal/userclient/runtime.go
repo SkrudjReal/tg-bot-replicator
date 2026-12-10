@@ -23,6 +23,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/term"
 	"tg-bot-replicator/internal/agentmcp"
+	"tg-bot-replicator/internal/gotdstate"
 	"tg-bot-replicator/internal/privatestate"
 )
 
@@ -114,7 +115,7 @@ func Run(ctx context.Context, c Config, login bool) error {
 	}
 	b := &bridge{}
 	client := telegram.NewClient(c.APIID, c.APIHash, telegram.Options{
-		SessionStorage: privatestate.SessionFile(path),
+		SessionStorage: gotdstate.SessionFile(path),
 		NoUpdates:      login,
 		OnConnectionState: func(state telegram.ConnectionState) {
 			wasReady := b.connected.Swap(state == telegram.ConnectionStateReady)

@@ -10,6 +10,7 @@ import (
 	"github.com/gotd/td/session"
 	"github.com/gotd/td/tg"
 	"tg-bot-replicator/internal/bot"
+	"tg-bot-replicator/internal/gotdstate"
 	"tg-bot-replicator/internal/privatestate"
 )
 
@@ -24,7 +25,7 @@ func TestPrivateState(t *testing.T) {
 		second.Close()
 		t.Fatal("second writer obtained the lock")
 	}
-	f := privatestate.SessionFile(filepath.Join(dir, "session.json"))
+	f := gotdstate.SessionFile(filepath.Join(dir, "session.json"))
 	ctx := context.Background()
 	if _, err := f.LoadSession(ctx); !errors.Is(err, session.ErrNotFound) {
 		t.Fatalf("missing: %v", err)

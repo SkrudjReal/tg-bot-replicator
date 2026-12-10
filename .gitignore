@@ -341,6 +341,9 @@ session.json
 watches.json
 media-queue.json
 media-manifest.json
+gtg-callbacks.json
+gtg-floodwait.json
+gtg-unknown-event.tl
 events.jsonl
 steps.jsonl
 *.decisions.jsonl

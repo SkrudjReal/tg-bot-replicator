@@ -9,6 +9,10 @@ This is a reusable Go/gotd Telegram bot template and an MTProto MCP server for A
 - `cmd/mcp`, `internal/agentmcp`, `internal/userclient`: native MCP tools, selected user dialogs, event journals, Luna navigation and deferred media collection.
 - `internal/tljson`: universal JSON-to-TL encoding using the pinned schema.
 - `cmd/agent`, `internal/agentprofile`: isolated native AI-client profiles.
+- `internal/gtgproto`, `cmd/gtg-smoke`: development GTG bot backend and restricted
+  live fixture. Read `docs/gtg-backend.md` before building or switching runtimes;
+  this branch currently requires the modified sibling GTG module through an
+  ignored Go workspace. The MCP user session remains on gotd.
 
 MTProto reveals accessible behavior, not a foreign bot's source code, database or hidden FSM. Keep unknown behavior explicit. All source/replica usernames, credentials, fixtures and run-specific records belong to private configuration/state outside this repository.
 
@@ -20,6 +24,9 @@ MTProto reveals accessible behavior, not a foreign bot's source code, database o
 - Keep code and examples independent of an operator, workstation, service manager instance or historical investigation. Use environment/configuration and neutral synthetic fixtures.
 - On memory-limited hosts, serialize Go builds/tests/vet/race across all checkouts. Use `GOMAXPROCS=2 GOMEMLIMIT=2GiB` and `-p=1`; share `/tmp/tg-bot-replicator-go.lock` where several tasks compile this project. Reuse binaries when possible. Do not change host memory/swap limits automatically.
 - Do not publish credentials, sessions, private targets, conversations, raw captures or local benchmark snapshots. Preserve required dependency attribution and this project's own repository links.
+- Preserve GTG FloodWait checkpoints across restarts. Never delete or replace
+  session/deadline state to accelerate retries. Do not replay a failed business
+  handler automatically without checking whether it already changed state.
 
 ## Native MCP connection
 
@@ -93,6 +100,7 @@ When `graphify-out/graph.json` exists, use its existing code/concept graph for p
 ## Documentation
 
 - `docs/architecture.md`: runtime/module structure.
+- `docs/gtg-backend.md`: development GTG dependency, configuration and verification.
 - `docs/install.md`, `docs/telegram-mcp.md`: native client/server setup.
 - `docs/exploration.md`, `docs/luna-navigation.md`: investigation and replay.
 - `docs/media-collection.md`: automatic capture and deferred downloads.

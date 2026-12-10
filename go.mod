@@ -1,8 +1,9 @@
 module tg-bot-replicator
 
-go 1.26.0
+go 1.27.4
 
 require (
+	github.com/i-execute/GTG v0.0.0-20261209180757-e5f6762d8221
 	github.com/gotd/td v0.179.0
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	golang.org/x/sync v0.22.0

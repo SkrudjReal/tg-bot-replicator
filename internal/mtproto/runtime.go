@@ -21,6 +21,7 @@ import (
 
 	"tg-bot-replicator/internal/bot"
 	"tg-bot-replicator/internal/config"
+	"tg-bot-replicator/internal/gotdstate"
 	"tg-bot-replicator/internal/privatestate"
 )
 
@@ -40,7 +41,7 @@ func Run(ctx context.Context, c config.Config, commands bot.Commands, ready func
 	var mu sync.Mutex
 	var connected, started bool
 	client := telegram.NewClient(c.APIID, c.APIHash, telegram.Options{
-		SessionStorage: privatestate.SessionFile(filepath.Join(c.StateDir, "session.json")),
+		SessionStorage: gotdstate.SessionFile(filepath.Join(c.StateDir, "session.json")),
 		UpdateHandler:  manager,
 		Middlewares:    []telegram.Middleware{hook.UpdateHook(results.enqueue)},
 		OnConnectionState: func(s telegram.ConnectionState) {

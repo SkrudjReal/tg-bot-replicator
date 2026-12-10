@@ -12,6 +12,10 @@ import (
 )
 
 type Config struct {
+	TelegramBackend                      string
+	GTGEndpoint                          string
+	GTGDC                                int
+	GTGSchemaMode                        string
 	Mode, HTTPAddr, StateDir, MiniAppURL string
 	APIID                                int
 	BotID                                int64
@@ -29,11 +33,32 @@ func env(key, fallback string) string {
 
 func Load() (Config, error) {
 	c := Config{
-		Mode:       env("BOT_MODE", "offline"),
-		HTTPAddr:   env("HTTP_ADDR", "127.0.0.1:8080"),
-		StateDir:   env("STATE_DIR", ".state"),
-		MiniAppURL: os.Getenv("MINI_APP_URL"),
-		BotToken:   os.Getenv("TG_BOT_TOKEN"),
+		TelegramBackend: env("TELEGRAM_BACKEND", "gotd"),
+		GTGEndpoint:     os.Getenv("GTG_ENDPOINT"),
+		GTGSchemaMode:   env("GTG_SCHEMA_MODE", "track"),
+		Mode:            env("BOT_MODE", "offline"),
+		HTTPAddr:        env("HTTP_ADDR", "127.0.0.1:8080"),
+		StateDir:        env("STATE_DIR", ".state"),
+		MiniAppURL:      os.Getenv("MINI_APP_URL"),
+		BotToken:        os.Getenv("TG_BOT_TOKEN"),
+	}
+	if c.TelegramBackend != "gotd" && c.TelegramBackend != "gtg" {
+		return Config{}, errors.New("TELEGRAM_BACKEND must be gotd or gtg")
+	}
+	if c.TelegramBackend == "gtg" {
+		var err error
+		c.GTGDC, err = strconv.Atoi(env("GTG_DC", "2"))
+		if err != nil || c.GTGDC < 1 || c.GTGDC > 5 {
+			return Config{}, errors.New("GTG_DC must be from 1 to 5")
+		}
+		if c.GTGEndpoint != "" {
+			if _, _, err := net.SplitHostPort(c.GTGEndpoint); err != nil {
+				return Config{}, errors.New("GTG_ENDPOINT must be host:port")
+			}
+		}
+		if c.GTGSchemaMode != "track" && c.GTGSchemaMode != "offline" && c.GTGSchemaMode != "pinned" {
+			return Config{}, errors.New("GTG_SCHEMA_MODE must be track, offline or pinned")
+		}
 	}
 	if _, _, err := net.SplitHostPort(c.HTTPAddr); err != nil {
 		return Config{}, errors.New("HTTP_ADDR must be host:port")

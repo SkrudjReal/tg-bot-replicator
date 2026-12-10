@@ -7,8 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
-
-	"github.com/gotd/td/session"
 )
 
 // A directory lock lasts until the descriptor closes, including after a crash.
@@ -35,17 +33,17 @@ func Lock(dir string) (*os.File, error) {
 }
 
 // Rename a private sibling file into place so readers always see a whole session.
-type SessionFile string
+type File string
 
-func (s SessionFile) LoadSession(context.Context) ([]byte, error) {
+func (s File) LoadSession(context.Context) ([]byte, error) {
 	b, err := os.ReadFile(string(s))
 	if errors.Is(err, os.ErrNotExist) {
-		return nil, session.ErrNotFound
+		return nil, os.ErrNotExist
 	}
 	return b, err
 }
 
-func (s SessionFile) StoreSession(_ context.Context, data []byte) error {
+func (s File) StoreSession(_ context.Context, data []byte) error {
 	f, err := os.CreateTemp(filepath.Dir(string(s)), ".session-*")
 	if err != nil {
 		return err

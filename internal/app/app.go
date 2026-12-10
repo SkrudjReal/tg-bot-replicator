@@ -13,6 +13,7 @@ import (
 
 	"tg-bot-replicator/internal/bot"
 	"tg-bot-replicator/internal/config"
+	"tg-bot-replicator/internal/gtgproto"
 	"tg-bot-replicator/internal/miniapp"
 	"tg-bot-replicator/internal/modules/welcome"
 	"tg-bot-replicator/internal/mtproto"
@@ -27,6 +28,9 @@ func Run(ctx context.Context, c config.Config, logger *slog.Logger) error {
 	var telegram transport
 	if c.Mode == "telegram" {
 		telegram = func(ctx context.Context, ready func(bool)) error { return mtproto.Run(ctx, c, commands, ready) }
+		if c.TelegramBackend == "gtg" {
+			telegram = func(ctx context.Context, ready func(bool)) error { return gtgproto.Run(ctx, c, commands, ready) }
+		}
 	}
 	ln, err := net.Listen("tcp", c.HTTPAddr)
 	if err != nil {

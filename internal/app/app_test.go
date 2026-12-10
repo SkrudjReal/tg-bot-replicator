@@ -10,7 +10,9 @@ import (
 )
 
 func TestTransportLifecycle(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	// The server itself permits a five-second graceful drain. Keep the test's
+	// outer deadline longer and isolate its HTTP connections from the global pool.
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -37,7 +39,9 @@ func TestTransportLifecycle(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal("transport did not start")
 	}
-	client := http.Client{Timeout: time.Second}
+	transport := &http.Transport{DisableKeepAlives: true}
+	defer transport.CloseIdleConnections()
+	client := http.Client{Timeout: time.Second, Transport: transport}
 	check := func(path string, status int) {
 		t.Helper()
 		resp, err := client.Get("http://" + ln.Addr().String() + path)

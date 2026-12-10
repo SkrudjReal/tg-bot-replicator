@@ -36,6 +36,10 @@ The goal is a complete reproduction of the source bot's **observable functionali
 
 See [MTProto vs Bot API and gotd vs aiogram](docs/why-mtproto.md) for the trade-offs and measurement conditions.
 
+This development branch also provides an optional schema-driven GTG bot
+backend. It requires the modified local GTG library; see the
+[GTG setup, verification and current limits](docs/gtg-backend.md).
+
 ## Reproduce and test a bot
 
 1. Authorize a separate test user, reuse the MCP server and select explicit source/replica bot dialogs.
