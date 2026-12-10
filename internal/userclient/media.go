@@ -3,6 +3,8 @@ package userclient
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"io"
 	"os"
@@ -70,6 +72,9 @@ func (s *Service) download(ctx context.Context, m *tg.Message) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	return s.downloadLocation(ctx, loc, dc, size, m.ID)
+}
+func (s *Service) downloadLocation(ctx context.Context, loc tg.InputFileLocationClass, dc int, size int64, messageID int) (Object, error) {
 	if size <= 0 || size > maxMediaBytes {
 		return nil, errors.New("media size outside 1 byte to 16 MiB")
 	}
@@ -102,7 +107,8 @@ func (s *Service) download(ctx context.Context, m *tg.Message) (any, error) {
 		return nil, err
 	}
 	defer pool.Close()
-	writer := &limitedWriter{f, size}
+	hash := sha256.New()
+	writer := &limitedWriter{io.MultiWriter(f, hash), size}
 	_, err = downloader.NewDownloader().Download(tg.NewClient(pool), loc).Stream(ctx, writer)
 	if err != nil {
 		return nil, err
@@ -114,5 +120,5 @@ func (s *Service) download(ctx context.Context, m *tg.Message) (any, error) {
 		return nil, err
 	}
 	ok = true
-	return Object{"path": filepath.Join(s.dir, filename), "bytes": size, "message_id": m.ID}, nil
+	return Object{"path": filepath.Join(s.dir, filename), "bytes": size, "message_id": messageID, "sha256": hex.EncodeToString(hash.Sum(nil))}, nil
 }

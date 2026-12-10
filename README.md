@@ -22,7 +22,7 @@ The goal is a complete reproduction of the source bot's **observable functionali
 | Component | Purpose |
 | --- | --- |
 | Bot template | Modular Go/gotd bot using MTProto directly, with command routing, persisted update state and a Mini App backend |
-| User-account MCP | 28 tools for inspecting source bots and testing replicas: messages, history, buttons, reactions, files and new/edit events; raw access to all 869 methods in API layer 233 |
+| User-account MCP | Native tools for selected dialogs, events, Luna navigation, queued media and strict replica verification; universal raw access to the pinned Telegram schema |
 | AI launcher | Native Codex/AGY clients with isolated history and shared authorization links |
 
 ## Why MTProto and gotd?
@@ -32,22 +32,23 @@ The goal is a complete reproduction of the source bot's **observable functionali
 | **MTProto instead of only Bot API** | The MCP can sign in as a normal Telegram user, interact with source bots and verify the implemented bot from the user's side. Bot API authenticates a bot account, not a normal user |
 | **gotd instead of aiogram** | gotd provides typed MTProto clients in Go for both user and bot accounts. aiogram is a Python Bot API framework; it does not provide the user-account MTProto bridge this workflow needs |
 | **One protocol, separate accounts** | The template runs the bot; MCP runs a separate user session. The same agent tools investigate the source and test the reproduction |
-| **Native Go runtime** | Compiled binaries and a compact measured MTProto baseline. Memory and speed claims are tied to specific probes, not universal language/protocol rankings |
+| **Native Go runtime** | Compiled binaries with explicit resource and lifecycle control. Measure memory and response timing under your own workload; no universal protocol/language ranking is promised |
 
 See [MTProto vs Bot API and gotd vs aiogram](docs/why-mtproto.md) for the trade-offs and measurement conditions.
 
 ## Reproduce and test a bot
 
-1. Authorize a separate test user with `tg-mcp login`, then start the MCP for the source bot.
-2. Connect Codex, AGY or another Streamable HTTP MCP client. Inspect messages and keyboards, send inputs, click callbacks and capture new/edit events.
-3. Record a state/transition graph and sanitized fixtures. Implement the observed behavior in the Go bot's modules.
-4. Point MCP at your own test bot and replay the same scenarios from the user account. Track verified behavior and remaining coverage gaps.
+1. Authorize a separate test user, reuse the MCP server and select explicit source/replica bot dialogs.
+2. Configure Luna Decisions through private `MCP_LUNA_KEY_FILE`; connect your agent through native MCP integration.
+3. Run bounded Luna source discovery. Go observes messages, edits and deletions; the main agent resolves input/ambiguity. Record repeated interaction flows once and preserve actual differences.
+4. Go automatically queues media references. At the end, batch-download files and export a sanitized behavior/coverage specification.
+5. Implement the observed behavior as project modules, then replay source scenarios against your own bot. Keep real differences and unverified behavior explicit.
 
 Follow the [MCP setup and reproduction methodology](docs/telegram-mcp.md). This is a toolkit for agent-driven reproduction, not a one-command automatic clone.
 
 ## Quick start
 
-From the project root on Linux or WSL with Go 1.25+, run:
+From the project root on Linux or WSL with Go 1.26+, run:
 
 ```sh
 BOT_MODE=offline go run ./cmd/bot
@@ -62,11 +63,11 @@ curl -i http://127.0.0.1:8080/readyz
 Offline mode starts the HTTP server without connecting to Telegram or creating a session. Press Ctrl+C to stop. To build and check the application:
 
 ```sh
-go build -o bin/bot ./cmd/bot
-go build -o bin/tg-mcp ./cmd/mcp
-go build -o bin/tg-agent ./cmd/agent
-go test ./...
-go vet ./...
+GOMAXPROCS=2 GOMEMLIMIT=2GiB go build -p=1 -o bin/bot ./cmd/bot
+GOMAXPROCS=2 GOMEMLIMIT=2GiB go build -p=1 -o bin/tg-mcp ./cmd/mcp
+GOMAXPROCS=2 GOMEMLIMIT=2GiB go build -p=1 -o bin/tg-agent ./cmd/agent
+GOMAXPROCS=2 GOMEMLIMIT=2GiB go test -p=1 ./...
+GOMAXPROCS=2 GOMEMLIMIT=2GiB go vet -p=1 ./...
 ```
 
 ## Configuration
@@ -99,4 +100,9 @@ The scaffold includes the Mini App backend. Host the frontend separately on your
 - [Why MTProto and gotd](docs/why-mtproto.md)
 - [Universal raw API calls](docs/raw-api.md)
 - [Isolated Codex/AGY profiles](docs/agent-profiles.md)
-- [Coverage matrix](docs/mcp-parity.md) and [verification evidence](docs/mcp-verification.md)
+- [Tool coverage](docs/tool-coverage.md) and [verification workflow](docs/mcp-verification.md)
+
+- [Luna discovery and replay](docs/luna-navigation.md)
+- [Deferred media collection](docs/media-collection.md)
+- [Measurement methodology](docs/benchmarking.md)
+- [Project knowledge graph](graphify-out/START_HERE.md)

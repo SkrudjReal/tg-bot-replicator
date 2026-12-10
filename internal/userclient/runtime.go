@@ -27,6 +27,7 @@ import (
 )
 
 type Config struct {
+	LunaKeyFile                       string
 	APIID                             int
 	APIHash, Addr, Token, Target, Dir string
 }
@@ -43,6 +44,7 @@ func Load(serve bool) (Config, error) {
 		return c, err
 	}
 	c.Dir = path
+	c.LunaKeyFile = os.Getenv("MCP_LUNA_KEY_FILE")
 	id, err := strconv.ParseInt(os.Getenv("TG_API_ID"), 10, 32)
 	if err != nil || id <= 0 {
 		return c, errors.New("TG_API_ID must be a positive integer")
@@ -90,6 +92,10 @@ type notice string
 func (n notice) Error() string { return string(n) }
 
 func Run(ctx context.Context, c Config, login bool) error {
+	luna, err := loadLuna(c.LunaKeyFile)
+	if err != nil {
+		return err
+	}
 	lock, err := privatestate.Lock(c.Dir)
 	if err != nil {
 		return err
@@ -115,6 +121,11 @@ func Run(ctx context.Context, c Config, login bool) error {
 			if wasReady && state != telegram.ConnectionStateReady {
 				if s := b.current.Load(); s != nil {
 					s.events.gap()
+					s.watchMu.Lock()
+					for _, child := range s.watches {
+						child.events.gap()
+					}
+					s.watchMu.Unlock()
 				}
 			}
 		},
@@ -169,6 +180,23 @@ func Run(ctx context.Context, c Config, login bool) error {
 					continue
 				}
 				s := &Service{client: client, api: client.API(), self: status.User, target: u, events: NewJournal(), dir: c.Dir, inline: map[int64]map[string]bool{}}
+				if luna != nil {
+					s.decider = luna
+				}
+				journal, err := OpenJournal(filepath.Join(c.Dir, "chats", decimal(u.ID), "events.jsonl"), decimal(u.ID))
+				if err != nil {
+					return err
+				}
+				s.events = journal
+				s.lifetime = ctx
+				// A restart cannot prove that no updates were missed while offline.
+				s.events.gap()
+				if err := s.restoreExploration(); err != nil {
+					return err
+				}
+				if err := s.restoreWatches(ctx); err != nil {
+					return err
+				}
 				b.current.Store(s)
 				defer b.current.Store(nil)
 				<-ctx.Done()

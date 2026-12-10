@@ -17,14 +17,26 @@ import (
 )
 
 type Service struct {
-	client       *telegram.Client
-	api          *tg.Client
-	self, target *tg.User
-	dir          string
-	events       *Journal
-	inlineMu     sync.Mutex
-	inline       map[int64]map[string]bool
-	inlineOrder  []int64
+	mediaMu          sync.Mutex
+	mediaBatchMu     sync.Mutex
+	mediaLoaded      bool
+	mediaQueue       mediaQueue
+	decider          navigationDecider
+	client           *telegram.Client
+	api              *tg.Client
+	self, target     *tg.User
+	dir              string
+	events           *Journal
+	inlineMu         sync.Mutex
+	inline           map[int64]map[string]bool
+	inlineOrder      []int64
+	watchMu          sync.Mutex
+	watches          map[string]*Service
+	sourceRoot       *Service
+	restoringWatches bool
+	lifetime         context.Context
+	jobMu            sync.Mutex
+	job              *Exploration
 }
 
 func identity(u *tg.User) Object {
@@ -90,6 +102,9 @@ func (s *Service) paged(page tg.MessagesMessagesClass, err error) (any, error) {
 	ms := []Message{}
 	for _, item := range data.GetMessages() {
 		if m, ok := targetMessage(item, s.target.ID); ok {
+			if err := s.rememberMedia(m); err != nil {
+				return nil, err
+			}
 			ms = append(ms, view(m))
 		}
 	}
@@ -146,6 +161,35 @@ func sent(result tg.UpdatesClass, err error) (any, error) {
 	return Object{"accepted": true, "message_ids": unique, "result_type": result.TypeName()}, nil
 }
 func (s *Service) Call(ctx context.Context, name string, a agentmcp.Args) (value any, err error) {
+	if telegramWrite(name) || name == "start_exploration" || name == "resume_exploration" {
+		if err := s.checkFloodWait(); err != nil {
+			return nil, err
+		}
+	}
+	if name == "watch_chat" || name == "list_watches" || name == "unwatch_chat" {
+		return s.watchCall(ctx, name, a)
+	}
+	if a.Chat != "" && a.Chat != decimal(s.target.ID) {
+		s.watchMu.Lock()
+		child := s.watches[a.Chat]
+		s.watchMu.Unlock()
+		if child == nil {
+			return nil, errors.New("chat is not watched; call watch_chat first")
+		}
+		a.Chat = ""
+		return child.Call(ctx, name, a)
+	}
+	if name == "send_message" || name == "click_button" || name == "raw_call" || name == "reply_message" || name == "send_file" || name == "edit_message" || name == "delete_messages" || name == "forward_messages" || name == "copy_message" || name == "send_inline_bot_result" {
+		s.jobMu.Lock()
+		job := s.job
+		s.jobMu.Unlock()
+		if job != nil && job.Snapshot().Status == "running" {
+			return nil, errors.New("executor owns this dialog; stop it before manual writes")
+		}
+	}
+	if name == "start_exploration" || name == "exploration_status" || name == "wait_exploration" || name == "resume_exploration" || name == "stop_exploration" {
+		return s.exploreCall(ctx, name, a)
+	}
 	// Telegram server error class and wait are actionable without exposing requests.
 	defer func() {
 		if rpc, ok := tgerr.As(err); ok {
@@ -160,8 +204,14 @@ func (s *Service) Call(ctx context.Context, name string, a agentmcp.Args) (value
 		a.Limit = 20
 	}
 	switch name {
+	case "get_media_queue":
+		return s.mediaQueueInfo(a.Skip, a.Limit)
+	case "download_queued_media":
+		return s.downloadQueuedMedia(ctx, a.Limit, a.RetryFailed, s.downloadMediaEntry)
+	case "luna_preview":
+		return s.lunaPreview(ctx, a)
 	case "get_me":
-		return Object{"user": identity(s.self), "target": identity(s.target)}, nil
+		return Object{"user": identity(s.self), "target": identity(s.target), "luna_available": s.navigationDecider() != nil}, nil
 	case "list_sessions":
 		return Object{"sessions": []Object{identity(s.self)}, "target": identity(s.target)}, nil
 	case "resolve_username":
@@ -178,8 +228,17 @@ func (s *Service) Call(ctx context.Context, name string, a agentmcp.Args) (value
 			commands = append(commands, Object{"command": cmd.Command, "description": cmd.Description})
 		}
 		out["commands"] = commands
+		path, err := s.exportCommandMenu(full.FullUser.BotInfo.Commands)
+		if err != nil {
+			return nil, err
+		}
+		out["commands_file"] = path
 		return out, nil
 	case "get_history", "get_message_context":
+		before := 0
+		if s.events != nil {
+			before = s.events.cursor()
+		}
 		req := &tg.MessagesGetHistoryRequest{Peer: s.peer(), OffsetID: a.OffsetID, Limit: a.Limit}
 		if name == "get_message_context" {
 			if _, err := s.messages(ctx, []int{a.MessageID}); err != nil {
@@ -188,7 +247,20 @@ func (s *Service) Call(ctx context.Context, name string, a agentmcp.Args) (value
 			req.OffsetID = a.MessageID
 			req.AddOffset = -(a.Limit + 1) / 2
 		}
-		return s.paged(s.api.MessagesGetHistory(ctx, req))
+		value, err := s.paged(s.api.MessagesGetHistory(ctx, req))
+		if err != nil {
+			return nil, err
+		}
+		if name == "get_history" && a.OffsetID == 0 && s.events != nil {
+			out := value.(Object)
+			cursor, recovered, err := s.events.recoverSnapshot(before, out["messages"].([]Message))
+			if err != nil {
+				return nil, err
+			}
+			out["cursor"] = cursor
+			out["snapshot_recovered"] = recovered
+		}
+		return value, nil
 	case "search_messages":
 		return s.paged(s.api.MessagesSearch(ctx, &tg.MessagesSearchRequest{Peer: s.peer(), Q: a.Query, Filter: &tg.InputMessagesFilterEmpty{}, OffsetID: a.OffsetID, Limit: a.Limit}))
 	case "get_messages":
@@ -239,6 +311,15 @@ func (s *Service) Call(ctx context.Context, name string, a agentmcp.Args) (value
 			cursor = events[len(events)-1].Cursor
 		}
 		return Object{"cursor": cursor, "latest_cursor": last, "events": events}, err
+	case "read_events":
+		cursor := 0
+		if a.Cursor != nil {
+			cursor = *a.Cursor
+		}
+		return s.events.batch(ctx, cursor, a.Limit, time.Duration(a.Timeout)*time.Second)
+	case "chat_snapshot":
+		messages, err := s.events.snapshot()
+		return Object{"messages": messages, "cursor": s.events.cursor()}, err
 	case "wait_for_reply":
 		secs := a.Timeout
 		if secs == 0 {

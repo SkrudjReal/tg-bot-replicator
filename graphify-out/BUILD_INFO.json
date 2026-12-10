@@ -1,0 +1,422 @@
+{
+  "generated_at_utc": "2026-12-10T02:20:22.009491+00:00",
+  "project": "tg-bot-replicator",
+  "graphify_version": "0.9.99",
+  "source_commit": "d649f212414e7121096aa38f6b472ef6068e2a08",
+  "includes_uncommitted_working_tree": true,
+  "nodes": 652,
+  "edges": 2050,
+  "communities": 15,
+  "semantic_method": "host subagent; 14 current generic documents fully read",
+  "ast_method": "local sequential parser",
+  "token_usage": "unavailable from host subagent tool",
+  "directed": false,
+  "integrity_warning": "34 same-endpoint records aggregated; extraction.json retains originals",
+  "files": [
+    {
+      "path": "cmd/agent/main.go",
+      "kind": "code",
+      "sha256": "4c2f7cc26f764da80805b93ed69b2c98dbc96ee71d5ae77b4f109fd668dd9140"
+    },
+    {
+      "path": "cmd/bot/main.go",
+      "kind": "code",
+      "sha256": "2e75f12c34c15f0c121f217f0f677235454fbed2b26a097c69ba900dde0d50df"
+    },
+    {
+      "path": "cmd/mcp/main.go",
+      "kind": "code",
+      "sha256": "52e6b586941dd903823ed1adb39cb070997bd9686893d8d648e2eca8373f50bf"
+    },
+    {
+      "path": "go.mod",
+      "kind": "code",
+      "sha256": "33d2054f9385be38d9f9bc5fd52529bdd73cb18384b2003b5096bbc5e106777d"
+    },
+    {
+      "path": "install.sh",
+      "kind": "code",
+      "sha256": "341d7927e1cd49bd87adc3a2083848838529f8d72dd7158eb6ca457fa19ce119"
+    },
+    {
+      "path": "internal/agentmcp/server.go",
+      "kind": "code",
+      "sha256": "2a6c99a11baa17bcd7da18ce98fa75a9c07c3b354a72f3d68f2ffcb27d759716"
+    },
+    {
+      "path": "internal/agentmcp/server_test.go",
+      "kind": "code",
+      "sha256": "e6bc008ba0de949b17e56ac4437f7c30ced8bd122ceac2579d1c67be8c99fa78"
+    },
+    {
+      "path": "internal/agentprofile/profile.go",
+      "kind": "code",
+      "sha256": "fb2ae1ebd9b647ca1427a6da7559e875ce849e2e709c2761e64808a9688ee8f3"
+    },
+    {
+      "path": "internal/agentprofile/profile_test.go",
+      "kind": "code",
+      "sha256": "6987a19a324b850c3f2b1d3129e49c4b1d47ab8be48acdcc16e86b6c7f2bb775"
+    },
+    {
+      "path": "internal/app/app.go",
+      "kind": "code",
+      "sha256": "6b166bd3107a9d1b8b26765138f425d9050df68256c927b1a51a2e807a1f0bf2"
+    },
+    {
+      "path": "internal/app/app_test.go",
+      "kind": "code",
+      "sha256": "319d3269da7ac11b01451b3ebbacba9ada0ceb42787650d1a07e9c92168cbc2a"
+    },
+    {
+      "path": "internal/bot/commands.go",
+      "kind": "code",
+      "sha256": "81f80947b0fd8319fcfe7cf01519722b34ce981d2130e80a17e7a6a7ee92cd4c"
+    },
+    {
+      "path": "internal/bot/commands_test.go",
+      "kind": "code",
+      "sha256": "760c4b67b009cecbe870ed872d9969294fe5bc86382c30ff3f8dd4df9d7914e1"
+    },
+    {
+      "path": "internal/config/config.go",
+      "kind": "code",
+      "sha256": "f5eed9a57793559a3addba4cb683e9c0856b9604418c9b27953c3430eeca99fb"
+    },
+    {
+      "path": "internal/config/config_test.go",
+      "kind": "code",
+      "sha256": "e83daf92f298f3f47f7903550050d8a891c644b213870fe366469ddfd7aab2ec"
+    },
+    {
+      "path": "internal/miniapp/auth.go",
+      "kind": "code",
+      "sha256": "6ba88bf3c462659ea34e601c8afbd54a3ee2cea1bb9012c2b760fa18dededa9d"
+    },
+    {
+      "path": "internal/miniapp/auth_test.go",
+      "kind": "code",
+      "sha256": "55afa91b1e05013c1ef0aa60d533a1b37875207e1e000fabbcc801abd4bc5368"
+    },
+    {
+      "path": "internal/modules/welcome/welcome.go",
+      "kind": "code",
+      "sha256": "394f6dcdcea67125f0f27229765dded67f39c405508858a6efc76277425e8f5e"
+    },
+    {
+      "path": "internal/modules/welcome/welcome_test.go",
+      "kind": "code",
+      "sha256": "0a77479f409e7ad7c47cf0584709c254f782089aca3f6ceb22f548e737a13b54"
+    },
+    {
+      "path": "internal/mtproto/command_menu.go",
+      "kind": "code",
+      "sha256": "313054bd17ea8ab6b1f4559178290a87a1698fb7ecfe2b548793bf733edc0550"
+    },
+    {
+      "path": "internal/mtproto/command_menu_test.go",
+      "kind": "code",
+      "sha256": "0057dad4bb9816aaebba6fd9479138fede294349e22f35eafe6b8db4cd6ca7c9"
+    },
+    {
+      "path": "internal/mtproto/flow.go",
+      "kind": "code",
+      "sha256": "454072de977df03938e979a80df081e630c6e50829adaa70926e568eb38aadf4"
+    },
+    {
+      "path": "internal/mtproto/flow_test.go",
+      "kind": "code",
+      "sha256": "122e1ca96eca83c7baf2182e36812b9ace81e3cfc251acda441a21bcc9c5a0c7"
+    },
+    {
+      "path": "internal/mtproto/results.go",
+      "kind": "code",
+      "sha256": "35d25606d904fa1b4e3df5b330f8123fc5ccb1100ab96f89494e35744b4a0449"
+    },
+    {
+      "path": "internal/mtproto/results_test.go",
+      "kind": "code",
+      "sha256": "9e04098fb829f2e8e6828657ab984188b0d6532b70fd2b2b826236963cfee235"
+    },
+    {
+      "path": "internal/mtproto/runtime.go",
+      "kind": "code",
+      "sha256": "94fd703db9dc4ef2266fda48190fcc71b3c3fc26558902b935e139600eab6493"
+    },
+    {
+      "path": "internal/mtproto/runtime_test.go",
+      "kind": "code",
+      "sha256": "e37a684064aad93a6d29cf5e58576a78bf79c8ca839a0fb337d2461cef1b3fb3"
+    },
+    {
+      "path": "internal/privatestate/state.go",
+      "kind": "code",
+      "sha256": "dcf383dad1251e391534d3209d50cd17fe9eb012da8f44b987d91729d9152c87"
+    },
+    {
+      "path": "internal/tljson/codec_test.go",
+      "kind": "code",
+      "sha256": "e49d711a4c5948426daca122fbfa1dd1d335e7aaf9d907f70284d3672821e7ca"
+    },
+    {
+      "path": "internal/tljson/decode.go",
+      "kind": "code",
+      "sha256": "237f7228b88b774cebc83eeb15f3d8de621f514fef644433cc269dc1444f47e4"
+    },
+    {
+      "path": "internal/tljson/generate/main.go",
+      "kind": "code",
+      "sha256": "583ab392d76e7bde05ccc89b7c8de8d7ef6a178618d48049f5e9bef739174070"
+    },
+    {
+      "path": "internal/tljson/response.go",
+      "kind": "code",
+      "sha256": "51445bc73c2765fb1308468053414c12a95656b5a3abc45e342f714ad8f08194"
+    },
+    {
+      "path": "internal/tljson/schema.go",
+      "kind": "code",
+      "sha256": "82b66b7fc99e67e69e67577aac79bba3bb650a735db5de18e1cf6ad6c2cee93a"
+    },
+    {
+      "path": "internal/userclient/actions.go",
+      "kind": "code",
+      "sha256": "f4b97d06f7b606a023b10174a8f1612e065dbb2893ef9a83bb93e6630c3b0cbf"
+    },
+    {
+      "path": "internal/userclient/button_style_test.go",
+      "kind": "code",
+      "sha256": "1ff50ceae53676e600a7b70fb4ba55e59cc2a8274da68cf56cc5a32ae11ff7f2"
+    },
+    {
+      "path": "internal/userclient/callback_answer_test.go",
+      "kind": "code",
+      "sha256": "43a70559ca5eb453807b1bf65ced874c69b51811d8b51c6c9fb91eab39738635"
+    },
+    {
+      "path": "internal/userclient/command_menu.go",
+      "kind": "code",
+      "sha256": "df75c1af7c35ebc0f5ab7931cdcca7c50a6acc2ff378087ae68280cddcc3aea9"
+    },
+    {
+      "path": "internal/userclient/explore.go",
+      "kind": "code",
+      "sha256": "a8c4187b83f4d66c8bea8f77c501dd3eb04ef2216d23971cb6f77089315ae825"
+    },
+    {
+      "path": "internal/userclient/explore_flood.go",
+      "kind": "code",
+      "sha256": "a7290664fe3e145560914cb0d2edb862665cf87d53ed454fa22aaa1240ced931"
+    },
+    {
+      "path": "internal/userclient/explore_flood_test.go",
+      "kind": "code",
+      "sha256": "386556f557b0628e6925a4cc464c4d3e3a66d6b0b893d8bf00343db907a293f0"
+    },
+    {
+      "path": "internal/userclient/explore_luna.go",
+      "kind": "code",
+      "sha256": "3ead15bedf7813574f93c3f56ada0479d6eaca76c47a91e99ab413b85701d57e"
+    },
+    {
+      "path": "internal/userclient/explore_luna_test.go",
+      "kind": "code",
+      "sha256": "4c9961d22bef365ceb345e218620d28c91fc30d6c75be5b8a246042c389e2810"
+    },
+    {
+      "path": "internal/userclient/explore_navigation_test.go",
+      "kind": "code",
+      "sha256": "5d96cc0d7181dddbd9d2981f1512e9e830f672eed2cf7e759f0cffc61d93159d"
+    },
+    {
+      "path": "internal/userclient/explore_recovery_test.go",
+      "kind": "code",
+      "sha256": "9fed626d0d0d8c01d9084b9fef972e12a9d4322b0493ebb94f3314dee2a8166b"
+    },
+    {
+      "path": "internal/userclient/explore_reset_test.go",
+      "kind": "code",
+      "sha256": "50b051c08b7530a7ff53b782675137611c935629018adac8253d0f7a8bba6813"
+    },
+    {
+      "path": "internal/userclient/explore_restore.go",
+      "kind": "code",
+      "sha256": "d7406e6530d9aac397494639d1ad243a4298d3d30714d7dcc4ad7f0980ec1e20"
+    },
+    {
+      "path": "internal/userclient/explore_retry_test.go",
+      "kind": "code",
+      "sha256": "6baae7e88df86c4adfed1b61ef0e6b01c4d8fa4cc26c624bf917f34ea36d074b"
+    },
+    {
+      "path": "internal/userclient/explore_source.go",
+      "kind": "code",
+      "sha256": "418bf5785851e37f3778101b728526a9d6501727d606ab0c566b20d5f8b6d35b"
+    },
+    {
+      "path": "internal/userclient/explore_source_test.go",
+      "kind": "code",
+      "sha256": "aeb298156aa5e1f2b13305862213f286a522c6fed0b71f1ffbb1c83a58ce7d1c"
+    },
+    {
+      "path": "internal/userclient/explore_test.go",
+      "kind": "code",
+      "sha256": "dc0bebc3c1d2dc16b438b897b8916a7458303f132f7d3540feb52034e9e89f71"
+    },
+    {
+      "path": "internal/userclient/journal.go",
+      "kind": "code",
+      "sha256": "f96c0ba295f7fb05dbecade03b5aaf2bbba0a679cde940ff685c9d806efd554e"
+    },
+    {
+      "path": "internal/userclient/luna_client.go",
+      "kind": "code",
+      "sha256": "1058feea7658fa8da706ce79e57013e871125f44cb9bbd4d15fbe069680abf35"
+    },
+    {
+      "path": "internal/userclient/luna_client_test.go",
+      "kind": "code",
+      "sha256": "e7be37e6b555233bec8f122e79d91d9233df16a6b87c5750520fdfc1db7b95ff"
+    },
+    {
+      "path": "internal/userclient/media.go",
+      "kind": "code",
+      "sha256": "1bb5f8a16959f082094448a4c487db7e725217f20dbb7b7e1084fc5099b68f00"
+    },
+    {
+      "path": "internal/userclient/media_queue.go",
+      "kind": "code",
+      "sha256": "f0c327a82d7ddad4bbc28a08e06a3a0299b99bc7afcae2ee00d175e29070e5f0"
+    },
+    {
+      "path": "internal/userclient/media_queue_test.go",
+      "kind": "code",
+      "sha256": "bf55e037b3cd192aa744aeb661e3055d0e1ff81265b19d4cc5b594afe8a280f9"
+    },
+    {
+      "path": "internal/userclient/message.go",
+      "kind": "code",
+      "sha256": "88acfc1f7392b79a159cbfb9886f736f90bd7477e287186a96ce69dee174d38b"
+    },
+    {
+      "path": "internal/userclient/raw.go",
+      "kind": "code",
+      "sha256": "808ecdaa6beb8eafb9bf4607b7dbbd5a8406baa02f51ee10374309cc7b535005"
+    },
+    {
+      "path": "internal/userclient/runtime.go",
+      "kind": "code",
+      "sha256": "943850b453a2485c01370f3c234388bf11f4fd2b1f252ae6310df0b6b869e796"
+    },
+    {
+      "path": "internal/userclient/service.go",
+      "kind": "code",
+      "sha256": "73d2fb8383eb9677588cc6f795deadee61d0acf70928608490b7e9e6f4b340f2"
+    },
+    {
+      "path": "internal/userclient/service_test.go",
+      "kind": "code",
+      "sha256": "6e4b5d26eaf09cf3ce26a40e7b1457eec97fe546cc6a7e58d4e41e021ddd63cd"
+    },
+    {
+      "path": "internal/userclient/snapshot_recovery_test.go",
+      "kind": "code",
+      "sha256": "14b5f7b2a71922b7c48f8821ca4803882ff176bb4e3970afb29b6acec241fe20"
+    },
+    {
+      "path": "internal/userclient/upload.go",
+      "kind": "code",
+      "sha256": "e5bd635ded3cb00831478a78c8882000623459cd0f052beec6b744001e28c281"
+    },
+    {
+      "path": "internal/userclient/watch.go",
+      "kind": "code",
+      "sha256": "b1b3aa2a5d05c072ad054a7084504dcc7365debf7b3c6127206260623aa2d6c1"
+    },
+    {
+      "path": "internal/userclient/watch_stop_test.go",
+      "kind": "code",
+      "sha256": "b92b0b83205ee64fb1c8a982c6c9e975dbccf48bf7e01a6ec316309f747f6c5b"
+    },
+    {
+      "path": "scripts/install_config.py",
+      "kind": "code",
+      "sha256": "c36c6363760be3e514469cb915a9feaf500c9bbd2ab6808736e09637c588e96a"
+    },
+    {
+      "path": "scripts/test_install_config.py",
+      "kind": "code",
+      "sha256": "ebf51377e0ad267014d1c66ebc9e9e6e655bb7bb0996048e47c39f8eaa306195"
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "document",
+      "sha256": "da0a1dbf215753ec5f613a68cb148226f39624ff39536a7059e24cdfd82453d3"
+    },
+    {
+      "path": "README.md",
+      "kind": "document",
+      "sha256": "c51d3b4733a35d7056924b03cfea07201b581caa17975ad389386c3a2cea38f5"
+    },
+    {
+      "path": "docs/agent-profiles.md",
+      "kind": "document",
+      "sha256": "b514fcd69e8167b10f49679ed06596a79f6bdff772f56884759bfbc0fe528f98"
+    },
+    {
+      "path": "docs/architecture.md",
+      "kind": "document",
+      "sha256": "aad105447b7f9f787c8ce2925172c2f60f36a386f6c55e89765b32b5897c215f"
+    },
+    {
+      "path": "docs/benchmarking.md",
+      "kind": "document",
+      "sha256": "ecc1ea649ac29452a0e1350714e82dba0ebc83bd9d8c7568ff255f13397360e9"
+    },
+    {
+      "path": "docs/exploration.md",
+      "kind": "document",
+      "sha256": "dbafb7d177e09289adb0b019f905a4b2544eef30e6d21a830f82b71644babe0c"
+    },
+    {
+      "path": "docs/install.md",
+      "kind": "document",
+      "sha256": "9925a6eaec0fd5559ccfe4340ac582331d38726f132c7d2af3b3a44bf0f248e4"
+    },
+    {
+      "path": "docs/luna-navigation.md",
+      "kind": "document",
+      "sha256": "ccca4af1742a64c7443071838b6576b717a106d8e8509bf9031687370d6e1e09"
+    },
+    {
+      "path": "docs/mcp-verification.md",
+      "kind": "document",
+      "sha256": "c5c7bf7d1076f192b904c07a1467806293f088ef8b5324423bd4cd31ece84efb"
+    },
+    {
+      "path": "docs/media-collection.md",
+      "kind": "document",
+      "sha256": "a51dec0fcd3d9728fe8d94fe04d0375e24d6cd7e304b33cbd9cc3270e85a45d5"
+    },
+    {
+      "path": "docs/raw-api.md",
+      "kind": "document",
+      "sha256": "fb0f0d88b5e175511bdb2f2994cc6f58eda8668e981957c623bfeb6be78f88d0"
+    },
+    {
+      "path": "docs/telegram-mcp.md",
+      "kind": "document",
+      "sha256": "e0fe0cb554118a336183dc08f51bbe8625c1ab3ce6d89002ef24988b0453e865"
+    },
+    {
+      "path": "docs/tool-coverage.md",
+      "kind": "document",
+      "sha256": "127fecce1b1b38c37b5883e121db534718a02f9bedd91945f49e2700f84fab75"
+    },
+    {
+      "path": "docs/why-mtproto.md",
+      "kind": "document",
+      "sha256": "c421e71e20c501360919577d53e04ec1968b6925b41063354998d6a8854baadf"
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "node_count": 652,
+  "unverified_node_count": 0,
+  "raw_edge_count": 2084,
+  "non_object_edges": 0,
+  "missing_endpoint_edges": 0,
+  "dangling_endpoint_edges": 0,
+  "external_reference_edges": 0,
+  "self_loop_edges": 0,
+  "valid_candidate_edges": 2084,
+  "exact_duplicate_edges": 3,
+  "directed_unique_endpoint_pairs": 2056,
+  "directed_same_endpoint_collapsed_edges": 28,
+  "undirected_unique_endpoint_pairs": 2050,
+  "undirected_same_endpoint_collapsed_edges": 34,
+  "same_endpoint_group_count": 22,
+  "relation_variant_groups": 1,
+  "source_file_variant_groups": 0,
+  "source_location_variant_groups": 13,
+  "context_variant_groups": 5,
+  "post_build_graph_type": "Graph",
+  "post_build_node_count": 652,
+  "post_build_edge_count": 2050,
+  "post_build_error": "",
+  "producer_suppression": {
+    "path": "graphify/extract.py",
+    "total_sites": 12,
+    "sites": [
+      {
+        "line": 1830,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2394,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2396,
+        "name": "seen_doc_refs",
+        "tuple_arity": 0,
+        "sample": "seen_doc_refs: set[str] = set()"
+      },
+      {
+        "line": 3063,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 3210,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n.get(\"id\") for n in nodes}"
+      },
+      {
+        "line": 4351,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 4537,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 8005,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 8113,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 8192,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 8717,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 8718,
+        "name": "seen_edges",
+        "tuple_arity": 4,
+        "sample": "seen_edges: set[tuple[str, str, str, str | None]] = set()"
+      }
+    ],
+    "error": "",
+    "extract_path": "graphify/extract.py"
+  },
+  "examples": [
+    {
+      "source": "userclient_service",
+      "target": "go_type_sync_mutex",
+      "edge_count": 5,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "internal/userclient/service.go"
+      ],
+      "source_locations": [
+        "L20",
+        "L21",
+        "L30",
+        "L33",
+        "L38"
+      ],
+      "contexts": [
+        "field"
+      ]
+    },
+    {
+      "source": "userclient_explorestate",
+      "target": "userclient_branch",
+      "edge_count": 3,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "internal/userclient/explore.go"
+      ],
+      "source_locations": [
+        "L60",
+        "L61",
+        "L66"
+      ],
+      "contexts": [
+        "field"
+      ]
+    },
+    {
+      "source": "userclient_message",
+      "target": "userclient_object",
+      "edge_count": 3,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "internal/userclient/message.go"
+      ],
+      "source_locations": [
+        "L30",
+        "L31",
+        "L33"
+      ],
+      "contexts": [
+        "field"
+      ]
+    },
+    {
+      "source": "readme_document",
+      "target": "docs_telegram_mcp_document",
+      "edge_count": 3,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "README.md"
+      ],
+      "source_locations": [
+        "L47",
+        "L94",
+        "L99"
+      ],
+      "contexts": [
+        ""
+      ]
+    },
+    {
+      "source": "internal_agentmcp_server_go_agentmcp_args",
+      "target": "agentmcp_resolutionaction",
+      "edge_count": 2,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "internal/agentmcp/server.go"
+      ],
+      "source_locations": [
+        "L33",
+        "L34"
+      ],
+      "contexts": [
+        "field"
+      ]
+    }
+  ]
+}

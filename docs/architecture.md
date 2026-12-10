@@ -44,7 +44,7 @@ Gotd reconnects after a temporary connection loss. Readiness returns 503 during 
 
 Updates may be redelivered after restart. For a command reply, `random_id` is derived deterministically from the bot ID, peer ID and incoming message ID. Telegram receives the same identifier on a retry. Balance changes, order creation and other module operations need their own idempotency keys and transactions. Power loss may roll back the most recent filesystem changes.
 
-On SIGINT/SIGTERM, the application cancels the MTProto context and gives HTTP up to five seconds to finish active requests. A fatal error in either transport shuts down the other. Historical benchmark RSS values apply to the scenarios in `research/`; measure this application's memory separately.
+On SIGINT/SIGTERM, the application cancels the MTProto context and gives HTTP up to five seconds to finish active requests. A fatal error in either transport shuts down the other. Measure this application under its intended workload; see [measurement methodology](benchmarking.md).
 
 ## Mini App
 

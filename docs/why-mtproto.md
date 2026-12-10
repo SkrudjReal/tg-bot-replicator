@@ -29,16 +29,11 @@ The MCP does not retrieve private application code or databases. It helps agents
 
 These are different libraries with different protocol scopes. Choosing gotd does not mean aiogram is unsuitable for ordinary bots. It gives this project one Go stack for the user-side agent tools and the bot runtime, with explicit update/session handling and deployable binaries.
 
-## What the measurements establish
+## Performance claims
 
-The repository retains reports and aggregate summaries from specific controlled probes:
+No fixed memory budget or universal latency ranking is promised. Measure the current bot, MCP, native AI CLI and optional services separately under matching conditions. Report startup, connected-idle and loaded scenarios with toolchain revisions, sample counts, process-tree RSS/peak RSS and monotonic response timings. Network, provider and application work may dominate end-to-end replies.
 
-- [Initialized Bot API clients](../research/languages-2026-11-27/REPORT.md): Go/go-telegram/bot used a median **6.88 MiB RSS**, while Python/aiogram used **110.37 MiB**. Neither was connected to Telegram. These are not gotd measurements.
-- [Authorized idle MTProto clients](../research/mtproto-memory-2026-11-27/REPORT.md): Go/gotd used a median **15.65 MiB RSS**, Rust/grammers **5.38 MiB**, Python/Telethon **65.64 MiB** and Python/Kurigram **69.17 MiB**. These are three snapshots of each single initialized process, without application load; aiogram was not part of this MTProto test.
-- [Local Bot API workload](../research/speed-2026-11-27/REPORT.md): Go and Rust had more processing headroom than aiogram under the selected mock workload. This measures library paths and local HTTP, not Telegram's permitted send rate.
-- [Real Telegram replies](../research/live-2026-11-27/REPORT.md): series medians across Bot API/MTProto and Go/Rust/Python were approximately **143–179 ms**. The small sample did not establish a consistent protocol or language winner for end-to-end latency.
-
-The compact gotd probe supports the implementation choice, but it is not a memory budget for the full bot, MCP, AI CLI, databases or a loaded deployment. Different rows above have different test conditions and must not be treated as a direct gotd-vs-aiogram benchmark. Network latency and application work can dominate real responses.
+See [measurement methodology](benchmarking.md). Unrelated templates and historical workstation snapshots are not this application's performance contract.
 
 ## How MCP supports reproduction
 

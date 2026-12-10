@@ -17,26 +17,47 @@ import (
 )
 
 type Args struct {
-	MessageID   int    `json:"message_id"`
-	MessageIDs  []int  `json:"message_ids"`
-	Text        string `json:"text"`
-	Filename    string `json:"filename"`
-	AsPhoto     bool   `json:"as_photo"`
-	Query       string `json:"query"`
-	OffsetID    int    `json:"offset_id"`
-	Offset      string `json:"offset"`
-	Limit       int    `json:"limit"`
-	Skip        int    `json:"skip"`
-	Row, Column int
-	Emoji       string                     `json:"emoji"`
-	DocumentID  string                     `json:"document_id"`
-	QueryID     string                     `json:"query_id"`
-	ResultID    string                     `json:"result_id"`
-	Cursor      *int                       `json:"cursor"`
-	AfterID     int                        `json:"after_message_id"`
-	Timeout     int                        `json:"timeout_seconds"`
-	Method      string                     `json:"method"`
-	Params      map[string]json.RawMessage `json:"params"`
+	RetryFailed  bool                       `json:"retry_failed"`
+	Navigation   string                     `json:"navigation_mode"`
+	MaxDecisions int                        `json:"max_decisions"`
+	Chat         string                     `json:"chat"`
+	SourceChat   string                     `json:"source_chat"`
+	Username     string                     `json:"username"`
+	Delay        float64                    `json:"delay_seconds"`
+	MaxSteps     int                        `json:"max_steps"`
+	MaxDepth     int                        `json:"max_depth"`
+	Commands     []string                   `json:"commands"`
+	BranchID     int                        `json:"branch_id"`
+	SkipBranch   bool                       `json:"skip_branch"`
+	FinishBranch bool                       `json:"finish_branch"`
+	Actions      []ResolutionAction         `json:"actions"`
+	ResetActions []ResolutionAction         `json:"reset_actions"`
+	MessageID    int                        `json:"message_id"`
+	MessageIDs   []int                      `json:"message_ids"`
+	Text         string                     `json:"text"`
+	Filename     string                     `json:"filename"`
+	AsPhoto      bool                       `json:"as_photo"`
+	Query        string                     `json:"query"`
+	OffsetID     int                        `json:"offset_id"`
+	Offset       string                     `json:"offset"`
+	Limit        int                        `json:"limit"`
+	Skip         int                        `json:"skip"`
+	Row          int                        `json:"row"`
+	Column       int                        `json:"column"`
+	Emoji        string                     `json:"emoji"`
+	DocumentID   string                     `json:"document_id"`
+	QueryID      string                     `json:"query_id"`
+	ResultID     string                     `json:"result_id"`
+	Cursor       *int                       `json:"cursor"`
+	AfterID      int                        `json:"after_message_id"`
+	Timeout      int                        `json:"timeout_seconds"`
+	Method       string                     `json:"method"`
+	Params       map[string]json.RawMessage `json:"params"`
+}
+type ResolutionAction struct {
+	Kind string `json:"kind"`
+	Text string `json:"text,omitempty"`
+	Data string `json:"data_base64,omitempty"`
 }
 
 type Backend interface {
@@ -48,13 +69,25 @@ type spec struct {
 }
 
 var tools = []spec{
+	{"get_media_queue", "Inspect automatically captured photo/document IDs and download status for the selected chat. Does not expose private MTProto file references or issue Telegram requests.", "limit? skip?", false},
+	{"download_queued_media", "Batch-download captured photos/documents after traversal through the existing session, including media from edited/deleted messages. Deduplicated, restart-safe; failed items retry only explicitly. No model decisions or navigation. Requires paused/stopped executor; bounded batch with per-file results.", "limit? retry_failed?", true},
+	{"luna_preview", "Ask Luna Decisions to select one allowed observed action without sending anything to Telegram. Bot messages are shared with the configured decision API. Optional message_ids selects current local messages; otherwise uses the current exploration screen. Available during FloodWait.", "message_ids?", false},
+	{"watch_chat", "Subscribe to one private bot dialog by username. Returns chat selector and private JSONL path. One shared user session; never a second Telegram client.", "username", true},
+	{"list_watches", "List selected bot dialogs and their journal paths.", "", false},
+	{"unwatch_chat", "Stop observing an additional selected dialog and cancel its executor.", "chat", true},
+	{"read_events", "Read a batch of new/edit/delete events after cursor; optionally wait. Use returned cursor for the next batch; never assume only one message changed.", "cursor? limit? timeout_seconds?", false},
+	{"chat_snapshot", "Read locally materialized messages without Telegram getMessages. Gaps invalidate the snapshot.", "", false},
+	{"start_exploration", "Discover source scenarios or replay the source graph on a replica. Source discovery requires Luna (the default) and follows current buttons without root replay; message_ids can seed it from the local snapshot. Commands are discovered from source. Agent sets pacing. Replica comparison remains deterministic.", "delay_seconds source_chat? max_steps? max_depth? navigation_mode? max_decisions? message_ids?", true},
+	{"exploration_status", "Read executor graph, queue and pending agent branches.", "", false},
+	{"wait_exploration", "Wait until the executor needs the main agent or finishes. Deterministic replay has no model calls; Luna navigation uses bounded Decisions calls.", "timeout_seconds?", false},
+	{"resume_exploration", "Resolve a handoff or extend a reached budget. source discovery always uses Luna; navigation_mode luna migrates legacy plans; message_ids explicitly rebinds its local screen. Empty-action retry requires a verified mismatch or expired FloodWait; never retries ambiguous writes automatically.", "branch_id? actions? skip_branch? finish_branch? max_steps? reset_actions? delay_seconds? navigation_mode? max_decisions? message_ids?", true},
+	{"stop_exploration", "Cancel traversal; preserve journal, graph and trace.", "", true},
 	{"get_me", "Show the signed-in user and configured bot target.", "", false},
 	{"list_sessions", "List this process's connected user session.", "", false},
 	{"resolve_username", "Return the operator-selected bot's Telegram identity.", "", false},
 	{"get_chat", "Get the target private bot dialog and its public information and commands.", "", false},
 	{"get_history", "Read a page of target dialog history, newest first. offset_id is exclusive.", "limit? offset_id?", false},
 	{"search_messages", "Search text in the target bot dialog.", "query limit? offset_id?", false},
-	{"get_messages", "Read specific message IDs belonging to the target dialog.", "message_ids", false},
 	{"get_message_context", "Read messages around one target dialog message.", "message_id limit?", false},
 	{"mark_as_read", "Mark the target dialog read up to this verified message.", "message_id", true},
 	{"send_file", "Send a document or photo from a staged file in the private uploads directory.", "filename as_photo? text?", true},
@@ -79,7 +112,7 @@ var tools = []spec{
 }
 
 func inputSchema(fields string) map[string]any {
-	props := map[string]any{}
+	props := map[string]any{"chat": map[string]any{"type": "string", "pattern": "^[0-9]{1,20}$", "description": "Optional selector returned by watch_chat; defaults to configured bot."}}
 	required := []string{}
 	for _, spec := range strings.Fields(fields) {
 		key := strings.TrimSuffix(spec, "?")
@@ -88,6 +121,26 @@ func inputSchema(fields string) map[string]any {
 		}
 		var schema map[string]any
 		switch key {
+		case "chat", "source_chat":
+			schema = map[string]any{"type": "string", "pattern": "^[0-9]{1,20}$"}
+		case "delay_seconds":
+			schema = map[string]any{"type": "number", "exclusiveMinimum": 0, "maximum": 60}
+		case "max_steps":
+			schema = map[string]any{"type": "integer", "minimum": 1, "maximum": 2000}
+		case "max_decisions":
+			schema = map[string]any{"type": "integer", "minimum": 1, "maximum": 2000}
+		case "navigation_mode":
+			schema = map[string]any{"type": "string", "enum": []string{"luna"}}
+		case "max_depth":
+			schema = map[string]any{"type": "integer", "minimum": 1, "maximum": 30}
+		case "branch_id":
+			schema = map[string]any{"type": "integer", "minimum": 1}
+		case "skip_branch", "finish_branch", "retry_failed":
+			schema = map[string]any{"type": "boolean"}
+		case "commands":
+			schema = map[string]any{"type": "array", "maxItems": 100, "items": map[string]any{"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^/"}}
+		case "actions", "reset_actions":
+			schema = map[string]any{"type": "array", "minItems": 1, "maxItems": 20, "items": map[string]any{"type": "object", "additionalProperties": false, "required": []string{"kind"}, "properties": map[string]any{"kind": map[string]any{"type": "string", "enum": []string{"input", "callback", "reply", "command"}}, "text": map[string]any{"type": "string", "maxLength": 4096}, "data_base64": map[string]any{"type": "string", "maxLength": 128}}}}
 		case "as_photo":
 			schema = map[string]any{"type": "boolean"}
 		case "filename":

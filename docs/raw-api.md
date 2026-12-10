@@ -1,6 +1,6 @@
 # Universal Telegram API calls
 
-`raw_call` exposes all **869 methods** in the pinned gotd v0.166.1 Telegram API schema, **layer 233**, without a method allowlist. The codec uses the same schema and generated binary objects as gotd. Constructors are nested values, not standalone RPC methods.
+`raw_call` exposes all methods declared in the pinned gotd v0.179.0 Telegram API schema, **layer 236**, without a method allowlist. The codec uses the same schema and generated binary objects as gotd. Constructors are nested values, not standalone RPC methods.
 
 API coverage does not guarantee Telegram will accept an operation for the current account. Account type, permissions, authorization state, prerequisites, DC selection and Telegram limits still apply. The server maintains a user session. The separate MTProto transport/authentication schema and higher-level workflows such as calculating SRP proofs from a plain password are outside this interface.
 

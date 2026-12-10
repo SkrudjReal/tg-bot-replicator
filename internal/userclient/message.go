@@ -12,6 +12,14 @@ type Object = map[string]any
 
 func decimal(v int64) string { return strconv.FormatInt(v, 10) }
 
+func buttonStyle(s tg.KeyboardButtonStyle) Object {
+	result := Object{"bg_primary": s.BgPrimary, "bg_danger": s.BgDanger, "bg_success": s.BgSuccess}
+	if icon, ok := s.GetIcon(); ok {
+		result["icon"] = decimal(icon)
+	}
+	return result
+}
+
 type Message struct {
 	ID       int        `json:"id"`
 	Out      bool       `json:"out"`
@@ -60,6 +68,9 @@ func view(m *tg.Message) Message {
 			row := []Object{}
 			for _, b := range r.Buttons {
 				info := Object{"text": b.Text, "type": b.Type.TypeName()}
+				if style, ok := b.GetStyle(); ok {
+					info["style"] = buttonStyle(style)
+				}
 				switch x := b.Type.(type) {
 				case *tg.InlineButtonTypeCallback:
 					info["data_base64"] = base64.StdEncoding.EncodeToString(x.Data)
@@ -77,7 +88,11 @@ func view(m *tg.Message) Message {
 		for _, r := range k.Rows {
 			row := []Object{}
 			for _, b := range r.Buttons {
-				row = append(row, Object{"text": b.Text, "type": b.Type.TypeName()})
+				info := Object{"text": b.Text, "type": b.Type.TypeName()}
+				if style, ok := b.GetStyle(); ok {
+					info["style"] = buttonStyle(style)
+				}
+				row = append(row, info)
 			}
 			v.Keyboard = append(v.Keyboard, row)
 		}
@@ -114,10 +129,25 @@ func targetMessage(m tg.MessageClass, target int64) (*tg.Message, bool) {
 }
 
 func (s *Service) observe(up tg.UpdatesClass) {
+	s.observeLocal(up)
+	s.watchMu.Lock()
+	list := []*Service{}
+	for _, c := range s.watches {
+		list = append(list, c)
+	}
+	s.watchMu.Unlock()
+	for _, c := range list {
+		c.observeLocal(up)
+	}
+}
+func (s *Service) observeLocal(up tg.UpdatesClass) {
 	record := func(u tg.UpdateClass) {
 		var msg tg.MessageClass
 		kind := "new"
 		switch x := u.(type) {
+		case *tg.UpdateDeleteMessages:
+			s.events.remove(x.Messages)
+			return
 		case *tg.UpdateNewMessage:
 			msg = x.Message
 		case *tg.UpdateEditMessage:
@@ -127,6 +157,15 @@ func (s *Service) observe(up tg.UpdatesClass) {
 			return
 		}
 		if m, ok := targetMessage(msg, s.target.ID); ok && !m.Out {
+			if err := s.rememberMedia(m); err != nil {
+				// Do not silently lose a file reference and keep navigating.
+				s.events.mu.Lock()
+				s.events.fault = err
+				close(s.events.wake)
+				s.events.wake = make(chan struct{})
+				s.events.mu.Unlock()
+				return
+			}
 			s.events.add(kind, view(m))
 		}
 	}

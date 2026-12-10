@@ -1,0 +1,21 @@
+{
+  "semantic_file_line_coverage": {
+    "AGENTS.md": 100,
+    "README.md": 108,
+    "docs/agent-profiles.md": 87,
+    "docs/architecture.md": 76,
+    "docs/benchmarking.md": 21,
+    "docs/exploration.md": 193,
+    "docs/install.md": 73,
+    "docs/luna-navigation.md": 99,
+    "docs/mcp-verification.md": 27,
+    "docs/media-collection.md": 61,
+    "docs/raw-api.md": 112,
+    "docs/telegram-mcp.md": 78,
+    "docs/tool-coverage.md": 28,
+    "docs/why-mtproto.md": 52
+  },
+  "ast_failed_sources": [],
+  "ast_skipped_sources": [],
+  "token_usage": "Host-subagent usage unavailable; cache counters are placeholders."
+}

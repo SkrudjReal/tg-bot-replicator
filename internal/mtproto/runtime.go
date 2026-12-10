@@ -7,6 +7,8 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"log/slog"
+	"os"
 	"path/filepath"
 	"sync"
 
@@ -65,7 +67,21 @@ func Run(ctx context.Context, c config.Config, commands bot.Commands, ready func
 		if self == nil || !self.Bot || self.ID != c.BotID {
 			return identityMismatch
 		}
-		dispatcher.OnNewMessage(privateCommands(self, commands, state.GetUserAccessHash, client.API().MessagesSendMessage))
+		if path := os.Getenv("BOT_COMMANDS_FILE"); path != "" {
+			if err := syncCommandMenu(ctx, client.API(), path, func(id int64) (int64, bool, error) { return state.GetUserAccessHash(ctx, self.ID, id) }); err != nil {
+				if rpc, ok := tgerr.As(err); ok {
+					slog.Warn("Source command menu sync failed", "rpc_type", rpc.Type, "retry_after_seconds", rpc.Argument)
+				} else {
+					slog.Warn("Source command menu sync failed", "error_type", fmt.Sprintf("%T", err))
+				}
+			}
+		}
+		renderer := &flowRenderer{api: client.API(), client: client}
+		dispatcher.OnNewMessage(privateCommands(self, commands, state.GetUserAccessHash, client.API().MessagesSendMessage,
+			func(ctx context.Context, userID, hash int64, eventID int, reply bot.Reply) error {
+				return renderer.send(ctx, self.ID, userID, hash, eventID, 0, reply)
+			}))
+		dispatcher.OnBotCallbackQuery(callbackFlow(self, commands, renderer, state.GetUserAccessHash))
 		group, ctx := errgroup.WithContext(ctx)
 		group.Go(func() error {
 			return manager.Run(ctx, client.API(), self.ID, updates.AuthOptions{IsBot: true, OnStart: func(context.Context) {
@@ -101,6 +117,7 @@ func Run(ctx context.Context, c config.Config, commands bot.Commands, ready func
 func privateCommands(self *tg.User, commands bot.Commands,
 	loadHash func(context.Context, int64, int64) (int64, bool, error),
 	send func(context.Context, *tg.MessagesSendMessageRequest) (tg.UpdatesClass, error),
+	respond ...func(context.Context, int64, int64, int, bot.Reply) error,
 ) tg.NewMessageHandler {
 	return func(ctx context.Context, entities tg.Entities, up *tg.UpdateNewMessage) error {
 		msg, ok := up.Message.(*tg.Message)
@@ -111,7 +128,11 @@ func privateCommands(self *tg.User, commands bot.Commands,
 		if !ok || peer.UserID == self.ID {
 			return nil
 		}
-		reply, handled, err := commands.Dispatch(ctx, self.Username, msg.Message, bot.Message{UserID: peer.UserID, ID: msg.ID})
+		name := ""
+		if user := entities.Users[peer.UserID]; user != nil {
+			name = user.FirstName
+		}
+		reply, handled, err := commands.Dispatch(ctx, botUsername(self), msg.Message, bot.Message{UserID: peer.UserID, ID: msg.ID, FirstName: name, BotUsername: botUsername(self)})
 		if err != nil || !handled {
 			return err
 		}
@@ -124,6 +145,9 @@ func privateCommands(self *tg.User, commands bot.Commands,
 			if err != nil {
 				return err
 			}
+		}
+		if len(respond) > 0 {
+			return respond[0](ctx, peer.UserID, hash, msg.ID, reply)
 		}
 		req := replyRequest(self.ID, peer.UserID, hash, msg.ID, reply)
 		_, err = send(ctx, req)
