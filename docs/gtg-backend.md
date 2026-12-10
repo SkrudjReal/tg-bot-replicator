@@ -27,6 +27,22 @@ If `go.work` already exists, preserve its entries and add only the replacement.
 The replacement must target the modified library, not an unmodified clone of
 the baseline. It is local build configuration, not a dependency release.
 
+For a production bot executable that includes only GTG, while retaining the
+same modules, HTTP health endpoints and authenticated Mini App backend, use:
+
+```sh
+flock /tmp/tg-bot-replicator-go.lock env GOMAXPROCS=2 GOMEMLIMIT=2GiB \
+  go build -p=1 -tags=gtgonly -o bin/bot-gtg ./cmd/bot
+```
+
+This build requires explicit `TELEGRAM_BACKEND=gtg` in Telegram mode; it fails
+clearly if configured for gotd. The ordinary build retains both backends and
+defaults to gotd. The MCP executable remains a separate gotd process.
+The dependency list was checked to contain no gotd package for this build.
+An offline executable probe returned HTTP 200 for health/readiness, HTTP 503 for
+Mini App authentication without a token and HTTP 401 with a configured synthetic
+token but no authorization. Tagged Mini App/module/application tests passed.
+
 ## Configuration
 
 Provide credentials through a private environment file or secret manager:
