@@ -147,6 +147,19 @@ server semantics still depend on the authorized account.
 
 ## Dependency verification
 
+Latest native-MCP verification repeated commands, colored callback/edit buttons,
+manual input and cached photo reuse successfully after the library's concurrency
+and schema changes. Five `/help` round trips measured 232, 229, 343, 206 and
+215 ms (median 229 ms). One process sample was 27,360 KiB RSS; a nearby cgroup
+sample was 20,381,696 bytes. A repeated read-only user probe verified identity in
+254 ms and completed RPC/ping checks in 0.39 s without changing its session file.
+Normal bot/MCP services were restored, with bot readiness HTTP 200.
+
+The library's separate concurrency/clock diagnostics also observed intermittent
+transport `-404` after some successful calls. Successful short fixtures do not
+establish that this is resolved. No automatic authorization rotation was added;
+this remains a development backend pending that investigation and a longer soak.
+
 The integration's dependency audit identified known module/package advisories in
 `golang.org/x/crypto`, Brotli and `klauspost/compress`. The development branch now
 uses `x/crypto v0.59.0`, `brotli v1.2.7` and `compress v1.20.2`, with the required
