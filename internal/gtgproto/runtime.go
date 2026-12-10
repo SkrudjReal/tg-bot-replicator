@@ -209,6 +209,10 @@ func Run(ctx context.Context, c config.Config, commands bot.Commands, ready func
 }
 
 func safeError(err error) error {
+	var service *client.BadMessageError
+	if errors.As(err, &service) {
+		return fmt.Errorf("GTG service retry limit (code=%d); inspect private connection state", service.Code)
+	}
 	var transport *client.TransportError
 	if errors.As(err, &transport) {
 		return fmt.Errorf("GTG transport status %d; explicit connection/session review required", transport.Code)

@@ -144,3 +144,16 @@ No live fresh user-account login, production soak, full API behavior matrix or
 cross-library performance ranking is established by these results.
 Schema-driven access covers accepted TL methods, while permissions and Telegram
 server semantics still depend on the authorized account.
+
+## Dependency verification
+
+The integration's dependency audit identified known module/package advisories in
+`golang.org/x/crypto`, Brotli and `klauspost/compress`. The development branch now
+uses `x/crypto v0.59.0`, `brotli v1.2.7` and `compress v1.20.2`, with the required
+Go submodule updates. A repeated package-level `govulncheck` scan reported no
+findings against the fetched database on 2026-12-10. This is not a reachability
+claim: full symbol scanning failed because the available analyzer could not
+handle this project's Go 1.27 language/version combination.
+
+GTG service retry failures expose only their typed numeric code through public
+logs. Connection state and Telegram payloads remain in private local storage.
