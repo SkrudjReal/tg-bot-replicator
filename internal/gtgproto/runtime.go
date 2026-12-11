@@ -52,15 +52,23 @@ func connect(ctx context.Context, c config.Config, data *storage, loader *schema
 		if c.GTGEndpoint != "" {
 			address = c.GTGEndpoint
 		}
-		cfg := client.Config{Endpoint: address, DC: dc, Transport: client.Intermediate, APIID: c.APIID, APIHash: []byte(c.APIHash), UpdateBuffer: 256, Schema: loader, DeviceModel: "TG Bot Replicator", SystemVersion: "Go", AppVersion: "0.1", Language: "en"}
+		cfg := client.Config{Endpoint: address, DC: dc, Transport: client.Intermediate, APIID: c.APIID, APIHash: []byte(c.APIHash), UpdateBuffer: 256, SchemaLoader: loader, DeviceModel: "TG Bot Replicator", SystemVersion: "Go", AppVersion: "0.1", Language: "en"}
 		if len(data.account.AuthKey) != 0 {
 			cfg.AuthKey = append([]byte(nil), data.account.AuthKey...)
 			cfg.ServerSalt = data.account.ServerSalt
 			cfg.TimeOffset = data.account.TimeOffset
 		} else {
 			var err error
-			cfg, err = client.Bootstrap(ctx, cfg)
+			var fresh client.AuthKeyResult
+			fresh, err = client.CreateAuthKey(ctx, cfg.Endpoint, cfg.Transport, false, cfg.DC)
+			if err == nil {
+				cfg.AuthKey = append([]byte(nil), fresh.AuthKey...)
+				cfg.ServerSalt = fresh.ServerSalt
+				cfg.TimeOffset = fresh.TimeOffset
+			}
+			fresh.Clear()
 			if err != nil {
+				clear(cfg.APIHash)
 				return nil, "", err
 			}
 		}

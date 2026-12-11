@@ -7,31 +7,29 @@ uses gotd; selecting the bot backend does not migrate or copy its user session.
 
 ## Dependency and build
 
-Use Go 1.27.4 and the modified `arch-v2` GTG checkout that implements
-`client.Bootstrap`, `BuildObject`, continuous updates and `schema.Loader`.
-The upstream baseline revision in `go.mod` does not contain these additions.
-It also has case-colliding documentation filenames that prevent a valid Go
-module ZIP. The modified library renames those files, but a new upstream
-revision has not yet been published. A plain remote-only build is therefore
-not a supported installation path for this development branch yet.
+Use Go 1.27.4. `go.mod` pins upstream GTG `main` revision `5c3f3c11d99c`
+(`v0.0.0-20261211154259-5c3f3c11d99c`, December 11, 2026). The upstream module
+downloads directly; no modified sibling checkout is required.
+The adapter uses `client.CreateAuthKey` for fresh handshakes and
+`client.Config.SchemaLoader` for the stateful loader. Existing keys, session
+storage and FloodWait checkpoints remain in the same private state directory.
 
-Keep the modified library beside this checkout and create an ignored workspace:
+Build against the pinned dependency, independently of local workspaces:
 
 ```sh
-cp go.work.example go.work
-flock /tmp/tg-bot-replicator-go.lock env GOMAXPROCS=2 GOMEMLIMIT=2GiB \
+flock /tmp/tg-bot-replicator-go.lock env GOWORK=off GOMAXPROCS=2 GOMEMLIMIT=2GiB \
   go build -p=1 -o bin/bot ./cmd/bot
 ```
 
-If `go.work` already exists, preserve its entries and add only the replacement.
-The replacement must target the modified library, not an unmodified clone of
-the baseline. It is local build configuration, not a dependency release.
+`go.work.example` is optional and contains no active replacement. When developing
+GTG itself, an explicit local replacement may be added after checking API
+compatibility. Verify dependency upgrades with `GOWORK=off` before relying on them.
 
 For a production bot executable that includes only GTG, while retaining the
 same modules, HTTP health endpoints and authenticated Mini App backend, use:
 
 ```sh
-flock /tmp/tg-bot-replicator-go.lock env GOMAXPROCS=2 GOMEMLIMIT=2GiB \
+flock /tmp/tg-bot-replicator-go.lock env GOWORK=off GOMAXPROCS=2 GOMEMLIMIT=2GiB \
   go build -p=1 -tags=gtgonly -o bin/bot-gtg ./cmd/bot
 ```
 
@@ -93,10 +91,36 @@ exports and Git. Never run two clients with copies of one authorization key.
 
 ## Verification
 
-The loopback encrypted integration test covers fresh account authorization,
+The loopback encrypted integration test covers bot authorization with a synthetic key,
 command keyboard rendering, callback answer/edit, private encrypted storage and
 restart restore. Renderer tests cover exact 64-bit identifiers, UTF-16 ranges,
-photo upload/cache and preservation of the keyboard on `NoUpdate`.
+photo upload/cache and preservation of the keyboard on `NoUpdate`. The fixture
+is local test-only code using GTG's public crypto/schema APIs; it does not depend
+on the removed upstream `testkit` package and never contacts Telegram.
+
+Run the ordinary suite and the GTG-only application checks against the pin:
+
+```sh
+flock /tmp/tg-bot-replicator-go.lock env GOWORK=off GOMAXPROCS=2 GOMEMLIMIT=2GiB \
+  go test -p=1 ./...
+flock /tmp/tg-bot-replicator-go.lock env GOWORK=off GOMAXPROCS=2 GOMEMLIMIT=2GiB \
+  go test -p=1 -tags=gtgonly ./internal/gtgproto ./internal/app ./internal/miniapp
+```
+
+Upgrade verification on December 11, 2026 passed the full ordinary suite,
+GTG-only application tests, race tests for `internal/gtgproto` and `internal/app`,
+`go vet ./...` and `go mod verify`, all with `GOWORK=off`. The integration-tagged
+adapter suite compiled and passed with the live-user probe disabled. Ordinary
+bot, GTG-only bot, smoke fixture and MCP executables built successfully.
+The GTG-only executable's build metadata records the upstream pin without a
+replacement, and its package dependencies contain no gotd packages.
+Offline executable probes returned HTTP 200 for health/readiness, 503 for
+Mini App access without a token and 401 with a synthetic token but no initData;
+both processes stopped cleanly on SIGTERM. No live Telegram session or running
+service was changed during this upgrade.
+
+The live observations below were made before this dependency upgrade. They
+document historical behavior and do not establish live parity of the new pin.
 
 The opt-in `cmd/gtg-smoke` fixture requires `BOT_SMOKE_USER_ID` and the explicit
 GTG Telegram configuration above. It restricts its handlers to that test user.

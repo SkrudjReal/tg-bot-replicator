@@ -6,15 +6,14 @@ import (
 	"testing"
 
 	gtg "github.com/i-execute/GTG/client"
-	"github.com/i-execute/GTG/testkit"
 	"github.com/i-execute/GTG/tl"
 	"github.com/i-execute/GTG/tlpack"
 	"tg-bot-replicator/internal/bot"
 )
 
-func renderClient(t *testing.T, handler func(tl.Dynamic) ([]byte, error)) (*testkit.Server, *gtg.Client) {
+func renderClient(t *testing.T, handler func(tl.Dynamic) ([]byte, error)) (*fixtureServer, *gtg.Client) {
 	t.Helper()
-	server, cfg, err := testkit.New()
+	server, cfg, err := newFixtureServer()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +34,7 @@ func TestRendererRetainsStylesEntitiesAndNoUpdate(t *testing.T) {
 			requests <- req
 			return encoded(t, valueObject(t, "updatesTooLong", nil)), nil
 		}
-		return testkit.DefaultResult(req.Name)
+		return fixtureResult(req.Name)
 	})
 	r := renderer{api: x}
 	reply := bot.Reply{Text: "😀x", Entities: []bot.Entity{{Type: "messageEntityCustomEmoji", Offset: 0, Length: 2, DocumentID: "9007199254740993"}}, Keyboard: [][]bot.Button{{{Type: "inlineButtonTypeCallback", Text: "Choose", DataBase64: base64.StdEncoding.EncodeToString([]byte("test")), Style: &bot.ButtonStyle{BgDanger: true, Icon: "9007199254740993"}}}}}
@@ -84,7 +83,7 @@ func TestRendererPhotoUploadAndReuse(t *testing.T) {
 			methods <- req.Fields["media"].(tl.Dynamic).Name
 			return encoded(t, result), nil
 		default:
-			return testkit.DefaultResult(req.Name)
+			return fixtureResult(req.Name)
 		}
 	})
 	r := renderer{api: x}

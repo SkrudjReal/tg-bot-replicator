@@ -36,8 +36,8 @@ The goal is a complete reproduction of the source bot's **observable functionali
 
 See [MTProto vs Bot API and gotd vs aiogram](docs/why-mtproto.md) for the trade-offs and measurement conditions.
 
-This development branch also provides an optional schema-driven GTG bot
-backend. It requires the modified local GTG library; see the
+This branch also provides an optional schema-driven GTG bot
+backend using a pinned upstream revision; see the
 [GTG setup, verification and current limits](docs/gtg-backend.md).
 
 ## Reproduce and test a bot
@@ -52,7 +52,7 @@ Follow the [MCP setup and reproduction methodology](docs/telegram-mcp.md). This 
 
 ## Quick start
 
-From the project root on Linux or WSL with Go 1.26+, run:
+From the project root on Linux or WSL with Go 1.27.4+, run:
 
 ```sh
 BOT_MODE=offline go run ./cmd/bot

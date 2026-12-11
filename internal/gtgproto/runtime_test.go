@@ -11,7 +11,6 @@ import (
 	"time"
 
 	gtg "github.com/i-execute/GTG/client"
-	"github.com/i-execute/GTG/testkit"
 	"github.com/i-execute/GTG/tl"
 	"github.com/i-execute/GTG/tlpack"
 	"tg-bot-replicator/internal/bot"
@@ -41,8 +40,8 @@ func vectorOne(wire []byte) []byte {
 	return append(result, wire...)
 }
 
-func defaultFixtureResult(method string) ([]byte, error) { return testkit.DefaultResult(method) }
-func pushObject(server *testkit.Server, o *tlpack.Object) error {
+func defaultFixtureResult(method string) ([]byte, error) { return fixtureResult(method) }
+func pushObject(server *fixtureServer, o *tlpack.Object) error {
 	wire, err := tlpack.Encode(o)
 	if err != nil {
 		return err
@@ -58,7 +57,7 @@ func pushObject(server *testkit.Server, o *tlpack.Object) error {
 }
 
 func TestRuntimeCommandsCallbacksAndEncryptedRestore(t *testing.T) {
-	server, cfg, err := testkit.New()
+	server, cfg, err := newFixtureServer()
 	if err != nil {
 		t.Fatal(err)
 	}

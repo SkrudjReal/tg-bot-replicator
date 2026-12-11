@@ -9,10 +9,11 @@ This is a reusable Go/gotd Telegram bot template and an MTProto MCP server for A
 - `cmd/mcp`, `internal/agentmcp`, `internal/userclient`: native MCP tools, selected user dialogs, event journals, Luna navigation and deferred media collection.
 - `internal/tljson`: universal JSON-to-TL encoding using the pinned schema.
 - `cmd/agent`, `internal/agentprofile`: isolated native AI-client profiles.
-- `internal/gtgproto`, `cmd/gtg-smoke`: development GTG bot backend and restricted
-  live fixture. Read `docs/gtg-backend.md` before building or switching runtimes;
-  this branch currently requires the modified sibling GTG module through an
-  ignored Go workspace. The MCP user session remains on gotd.
+- `internal/gtgproto`, `cmd/gtg-smoke`: GTG bot backend and restricted live fixture.
+  Read `docs/gtg-backend.md` before building or switching runtimes. GTG is pinned
+  in `go.mod`; a sibling checkout or workspace replacement is not required.
+  The MCP user session remains on gotd. Use `GOWORK=off` for dependency verification
+  so an optional local development override cannot hide API incompatibilities.
 
 MTProto reveals accessible behavior, not a foreign bot's source code, database or hidden FSM. Keep unknown behavior explicit. All source/replica usernames, credentials, fixtures and run-specific records belong to private configuration/state outside this repository.
 

@@ -2,4 +2,5 @@ go 1.27.4
 
 use .
 
-replace github.com/i-execute/GTG => ../GTG
+// Optional local GTG development override (must match the adapter's API):
+// replace github.com/i-execute/GTG => ../GTG

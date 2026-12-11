@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/gotd/td v0.179.0
-	github.com/i-execute/GTG v0.0.0-20261209180757-e5f6762d8221
+	github.com/i-execute/GTG v0.0.0-20261211154259-5c3f3c11d99c
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/term v0.48.0
@@ -14,6 +14,7 @@ require (
 	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/cloudflare/circl v1.6.5 // indirect
 	github.com/coder/websocket v1.8.15 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect
