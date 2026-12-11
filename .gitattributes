@@ -1,0 +1,2 @@
+# Generated project graph artifacts do not count toward language statistics.
+graphify-out/** linguist-generated=true
